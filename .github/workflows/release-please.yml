@@ -1,0 +1,61 @@
+name: Release Please
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      # A PR opened with the default GITHUB_TOKEN starts no workflows, so the release PR would never get ci.
+      # The release app's token makes it a normal PR. Without the app, it falls back to the default token.
+      - name: Get release app token
+        id: app-token
+        if: ${{ vars.RELEASE_BOT_CLIENT_ID != '' }}
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+
+      - name: Release Please
+        uses: google-github-actions/release-please-action@v4
+        id: release
+        with:
+          release-type: node
+          token: ${{ steps.app-token.outputs.token || github.token }}
+
+      # The logic below handles the npm publication:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+        # these if statements ensure that a publication only occurs when
+        # a new release is created:
+        if: ${{ steps.release.outputs.release_created }}
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: 'https://npm.pkg.github.com'
+        if: ${{ steps.release.outputs.release_created }}
+      - name: Setup NPM permissions
+        run: |
+          echo "@solinkcorp:registry=https://npm.pkg.github.com/" > .npmrc
+          echo "//npm.pkg.github.com/:_authToken=${{secrets.GH_DEPLOY_TOKEN}}" >> .npmrc
+        if: ${{ steps.release.outputs.release_created }}
+      - name: Install Dependencies
+        run: npm ci
+        if: ${{ steps.release.outputs.release_created }}
+      - name: Build Package
+        run: npm run build
+        if: ${{ steps.release.outputs.release_created }}
+      - name: Setup NPM permissions
+        run: |
+          echo "@solinkcorp:registry=https://npm.pkg.github.com/" > .npmrc
+          echo "//npm.pkg.github.com/:_authToken=${{secrets.GITHUB_TOKEN}}" >> .npmrc
+        if: ${{ steps.release.outputs.release_created }}
+      - name: Publish Package
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+        if: ${{ steps.release.outputs.release_created }}

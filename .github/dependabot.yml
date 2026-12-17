@@ -1,3 +1,5 @@
+# Grouped weekly dependency updates.
+# Guide: https://solink.atlassian.net/wiki/spaces/SOL/pages/5642387458
 version: 2
 updates:
   - package-ecosystem: npm
@@ -7,8 +9,13 @@ updates:
       day: monday
       time: '06:00'
       timezone: America/Toronto
-    open-pull-requests-limit: 5
-    # every dependency is a devDependency, so all bumps are chore(deps) and don't trigger a semantic-release release
+    open-pull-requests-limit: 10
+    # Supply-chain cooldown: wait before proposing fresh releases (security fixes are exempt)
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    # fix(deps) triggers a release-please release so prod fixes publish; dev-only bumps don't.
+    # Every dependency here is a devDependency, so all bumps are chore(deps) and publish nothing.
     commit-message:
       prefix: 'fix(deps)'
       prefix-development: 'chore(deps)'
@@ -23,9 +30,19 @@ updates:
         dependency-type: production
         update-types: [minor, patch]
     ignore:
-      # keep the types on 24.x to match engines (>=24)
+      # engines and CI are Node 24; keep the types on 24.x
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
-      # pilot: no major bumps; do those deliberately
-      - dependency-name: '*'
-        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday, time: '06:00', timezone: America/Toronto }
+    open-pull-requests-limit: 10
+    # Dependabot does not support the semver-*-days cooldown options for github-actions
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: 'chore(deps)' }
+    groups:
+      # Minor/patch only, so a major Action bump opens its own PR
+      actions:
+        patterns: ['*']
+        update-types: [minor, patch]
