@@ -21,15 +21,11 @@ A zero-dependency cron parser and scheduler for Node.js, Deno and the browser. P
 
 Via npm:
 
-`$ npm install cron-schedule`
+`$ npm install @solinkcorp/cron-schedule`
 
 Via yarn:
 
 `$ yarn add cron-schedule`
-
-Via pnpm:
-
-`$ pnpm add cron-schedule`
 
 **We test our code against the following Node.js releases (`18.20`, `20.12`).**
 Other versions of node.js may also work, but this is not tested.

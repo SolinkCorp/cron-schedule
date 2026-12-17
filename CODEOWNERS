@@ -1,1 +1,6 @@
 * @SolinkCorp/Alarms
+
+# Dependency manifests and lockfiles have no owner, so PRs that only touch them
+# (e.g. Dependabot updates) don't need a code owner review and can auto-merge.
+package.json
+package-lock.json

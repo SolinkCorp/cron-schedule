@@ -8,7 +8,7 @@
 		"url": "https://github.com/SolinkCorp/cron-schedule.git"
 	},
 	"publishConfig": {
-		"@solinkcorp:registry": "https://npm.pkg.github.com"
+		"registry": "https://npm.pkg.github.com/solinkcorp"
 	},
 	"author": "P4sca1 <sthamer.pascal@gmail.com>",
 	"contributors": [
@@ -32,7 +32,6 @@
 	],
 	"type": "module",
 	"main": "./dist/cjs/index.js",
-	"packageManager": "pnpm@10.33.2",
 	"engines": {
 		"node": ">=24"
 	},
@@ -61,52 +60,24 @@
 	},
 	"types": "./dist/esm/index.d.ts",
 	"sideEffects": false,
-	"release": {
-		"branches": [
-			"main",
-			{
-				"name": "next",
-				"prerelease": true
-			}
-		],
-		"preset": "angular",
-		"plugins": [
-			"@semantic-release/commit-analyzer",
-			"@semantic-release/release-notes-generator",
-			"@semantic-release/changelog",
-			"@semantic-release/npm",
-			[
-				"@semantic-release/github",
-				{
-					"assets": [
-						"dist/*.js"
-					]
-				}
-			],
-			"@semantic-release/git"
-		]
-	},
 	"scripts": {
-		"build": "rimraf ./dist && pnpm run tsc:build:esm && pnpm run tsc:build:cjs && ./bin/build-types.sh",
+		"build": "rimraf ./dist && npm run tsc:build:esm && npm run tsc:build:cjs && ./bin/build-types.sh",
 		"tsc:build:esm": "tsc --project ./tsconfig.json",
 		"tsc:build:cjs": "tsc --project ./tsconfig.cjs.json",
 		"tsc:check": "tsc --project ./tsconfig.json --noEmit",
 		"tsc:watch": "tsc --project ./tsconfig.json --noEmit --watch",
 		"check": "biome check .",
-		"test": "vitest",
-		"test:run": "vitest run",
-		"test:ci": "vitest run --reporter=junit --outputFile=./test-report.xml && pnpm biome ci .",
-		"prepack": "pnpm run build"
+		"lint": "biome ci .",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"prepack": "npm run build"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "1.9.4",
-		"@semantic-release/changelog": "6.0.3",
-		"@semantic-release/git": "10.0.1",
 		"@types/node": "24.19.4",
 		"lodash": "4.18.1",
 		"lodash-es": "4.18.1",
 		"rimraf": "6.1.4",
-		"semantic-release": "^25.0.9",
 		"typescript": "5.9.3",
 		"vite": "^8.3.4",
 		"vitest": "^4.1.11"
